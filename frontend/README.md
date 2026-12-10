@@ -1,4 +1,4 @@
-# Event Ticket Booking System - Frontend
+# BookYourSeat - Frontend
 
 React SPA for browsing events, selecting seats, reserving tickets, and confirming bookings.
 

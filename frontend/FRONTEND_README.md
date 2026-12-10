@@ -1,4 +1,4 @@
-# Event Ticket Booking System - Frontend
+# BookYourSeat - Frontend
 
 A modern, responsive React.js frontend for a professional event ticket booking system. Built with React 18, Tailwind CSS, and best practices for production-grade applications.
 
@@ -329,7 +329,7 @@ Features implemented:
 
 ## 📄 License
 
-This project is part of SortMyScene - Event Ticket Booking System.
+This project is part of BookYourSeat - Event Ticket Booking System.
 
 ## 📞 Support
 

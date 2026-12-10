@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "name": "sortmyscene-frontend",
+  "name": "book-your-seat-frontend",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",

@@ -24,6 +24,9 @@ export const authAPI = {
 export const eventsAPI = {
   getAll: () => api.get('/events'),
   getById: (id) => api.get(`/events/${id}`),
+  getAdminAll: () => api.get('/events/admin'),
+  create: (data) => api.post('/events/admin', data),
+  update: (id, data) => api.patch(`/events/admin/${id}`, data),
 };
 
 export const reservationAPI = {
@@ -33,6 +36,7 @@ export const reservationAPI = {
 export const bookingAPI = {
   confirm: (data) => api.post('/bookings', data),
   getMyBookings: () => api.get('/bookings/my'),
+  cancel: (id) => api.post(`/bookings/${id}/cancel`),
 };
 
 export default api;

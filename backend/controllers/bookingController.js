@@ -10,4 +10,9 @@ const getMyBookings = async (req, res) => {
   res.status(200).json({ success: true, data: bookings });
 };
 
-module.exports = { confirmBooking, getMyBookings };
+const cancelBooking = async (req, res) => {
+  const result = await bookingService.cancelBooking(req.user.userId, req.params.id);
+  res.status(200).json({ success: true, data: result });
+};
+
+module.exports = { confirmBooking, getMyBookings, cancelBooking };

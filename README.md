@@ -1,11 +1,11 @@
-# Event Ticket Booking System
+# BookYourSeat
 
 Full-stack MERN application for event ticket booking with seat reservation, 10-minute hold windows, and double-booking prevention.
 
 ## Project Structure
 
 ```
-SortMyScene_C/
+BookYourSeat/
 ├── backend/     # Node.js + Express API
 ├── frontend/    # React + Vite UI
 └── README.md

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
-import { Calendar, MapPin, Users, Ticket, ChevronRight } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Ticket, ChevronRight } from 'lucide-react';
 
 /**
  * EventCard Component - Displays event information in card format
@@ -24,11 +24,15 @@ const EventCard = ({ event, onViewSeats }) => {
     });
   };
 
-  const availableSeats = event.totalSeats - (event.bookedSeats || 0) - (event.reservedSeats || 0);
-  const occupancyPercent = ((event.bookedSeats || 0) / event.totalSeats) * 100;
+  const availableSeats = event.availableSeats ??
+    (event.totalSeats - (event.bookedSeats || 0) - (event.reservedSeats || 0));
+  const occupancyPercent = event.totalSeats
+    ? Math.min(100, ((event.bookedSeats || 0) / event.totalSeats) * 100)
+    : 0;
 
   const isLowAvailability = availableSeats < 5;
-  const isSoldOut = availableSeats === 0;
+  const isFull = event.isFull || (event.bookedSeats || 0) >= event.totalSeats;
+  const isUnavailable = isFull || availableSeats === 0;
 
   return (
     <Link to={`/events/${event.id}`} className="group">
@@ -49,8 +53,10 @@ const EventCard = ({ event, onViewSeats }) => {
 
           {/* Badge */}
           <div className="absolute top-3 right-3">
-            {isSoldOut ? (
-              <Badge variant="error">Sold Out</Badge>
+            {isFull ? (
+              <Badge variant="error">Seats Full</Badge>
+            ) : availableSeats === 0 ? (
+              <Badge variant="warning">Seats Held</Badge>
             ) : isLowAvailability ? (
               <Badge variant="warning">Limited Seats</Badge>
             ) : (
@@ -64,6 +70,11 @@ const EventCard = ({ event, onViewSeats }) => {
           <h3 className="card-title mb-2 mt-4 line-clamp-2 group-hover:text-primary-600 transition-colors">
             {event.name}
           </h3>
+          {event.description && (
+            <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+              {event.description}
+            </p>
+          )}
 
           {/* Venue and Date */}
           <div className="space-y-2 mb-4 text-sm text-gray-600">
@@ -74,6 +85,10 @@ const EventCard = ({ event, onViewSeats }) => {
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 flex-shrink-0 text-gray-400" />
               <span>{formatDate(event.date)}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 flex-shrink-0 text-gray-400" />
+              <span>{formatTime(event.date)}</span>
             </div>
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 flex-shrink-0 text-gray-400" />
@@ -106,13 +121,13 @@ const EventCard = ({ event, onViewSeats }) => {
               e.preventDefault();
               onViewSeats?.(event.id);
             }}
-            variant={isSoldOut ? 'secondary' : 'primary'}
+            variant={isUnavailable ? 'secondary' : 'primary'}
             size="sm"
             className="w-full mt-auto"
-            disabled={isSoldOut}
+            disabled={isUnavailable}
             rightIcon={<ChevronRight className="w-4 h-4" />}
           >
-            {isSoldOut ? 'Sold Out' : 'View Seats'}
+            {isFull ? 'Seats Full' : availableSeats === 0 ? 'Seats Held' : 'View Seats'}
           </Button>
         </div>
       </div>

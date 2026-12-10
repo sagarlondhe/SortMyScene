@@ -24,7 +24,7 @@ const Navbar = () => {
           <div className="bg-gradient-to-r from-primary-600 to-primary-700 p-2 rounded-lg group-hover:shadow-lg transition-shadow">
             <Ticket className="w-5 h-5 text-white" />
           </div>
-          <span className="text-xl font-bold text-gray-900 hidden sm:inline">SortMyScene</span>
+          <span className="text-xl font-bold text-gray-900 hidden sm:inline">BookYourSeat</span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -36,6 +36,11 @@ const Navbar = () => {
           {isAuthenticated && (
             <Link to="/bookings" className="text-gray-700 hover:text-primary-600 font-medium transition-colors">
               My Bookings
+            </Link>
+          )}
+          {user?.role === 'admin' && (
+            <Link to="/admin/events" className="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+              Admin
             </Link>
           )}
         </div>
@@ -105,6 +110,15 @@ const Navbar = () => {
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 My Bookings
+              </Link>
+            )}
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin/events"
+                className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Admin
               </Link>
             )}
 

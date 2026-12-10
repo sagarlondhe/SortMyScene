@@ -218,7 +218,7 @@ const downloadTicket = (booking) => {
   <div class="ticket">
     <div class="header">
       <p style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">
-        E-Ticket · SortMyScene
+        E-Ticket · BookYourSeat
       </p>
       <h1>${booking.eventName || 'Event'}</h1>
       <p>${booking.venueName || ''}</p>
@@ -286,6 +286,7 @@ const MyBookings = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [ticketBooking,  setTicketBooking]  = useState(null); // booking shown in modal
   const [copiedId,       setCopiedId]       = useState(null); // share clipboard feedback
+  const [cancellingId,   setCancellingId]   = useState(null);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -306,6 +307,23 @@ const MyBookings = () => {
       setError(err.response?.data?.message || 'Failed to load bookings');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleCancelBooking = async (booking) => {
+    if (!window.confirm(`Cancel your booking for ${booking.eventName || 'this event'}?`)) return;
+    setCancellingId(booking.id);
+    setError('');
+    try {
+      await bookingAPI.cancel(booking.id);
+      setBookings((current) => current.map((item) =>
+        item.id === booking.id ? { ...item, status: 'cancelled' } : item
+      ));
+      setSuccessMessage('Your booking was cancelled and the seats are available again.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to cancel booking');
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -459,6 +477,19 @@ const MyBookings = () => {
                         </>
                       )}
                     </button>
+
+                    {booking.status === 'confirmed' && new Date(booking.eventDate) > new Date() && (
+                      <button
+                        onClick={() => handleCancelBooking(booking)}
+                        disabled={cancellingId === booking.id}
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-2
+                                   px-3 py-2.5 bg-white hover:bg-red-50 text-red-600
+                                   text-sm font-semibold rounded-lg transition-colors
+                                   border border-red-200 shadow-sm disabled:opacity-50"
+                      >
+                        {cancellingId === booking.id ? 'Cancelling…' : 'Cancel Booking'}
+                      </button>
+                    )}
                   </div>
 
                 </div>

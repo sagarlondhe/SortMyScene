@@ -2,6 +2,7 @@ const ReservationRepository = require('../repositories/reservationRepository');
 const SeatRepository = require('../repositories/seatRepository');
 const BookingRepository = require('../repositories/bookingRepository');
 const EventRepository = require('../repositories/eventRepository');
+const eventService = require('./eventService');
 const ApiError = require('../utils/ApiError');
 
 const reservationRepository = new ReservationRepository();
@@ -151,6 +152,8 @@ class BookingService {
       );
     }
 
+    await eventService.syncAvailability(reservation.event_id);
+
     // ── 7. Link booking ID onto the completed reservation ────────────────────
     await reservationRepository.update(reservationId, { booking_id: booking._id });
 
@@ -202,7 +205,8 @@ class BookingService {
       throw new ApiError(400, 'Cannot cancel a booking that is not confirmed');
     }
 
-    const event = await eventRepository.findById(booking.event_id);
+    const eventId = booking.event_id?._id || booking.event_id;
+    const event = await eventRepository.findById(eventId);
     if (event && new Date(event.event_date) < new Date()) {
       throw new ApiError(400, 'Cannot cancel bookings for past events');
     }
@@ -211,9 +215,13 @@ class BookingService {
     if (!cancelled) throw new ApiError(400, 'Failed to cancel booking');
 
     if (booking.seat_ids?.length > 0) {
-      await seatRepository.releaseSeats(booking.seat_ids);
+      const released = await seatRepository.releaseBookedSeats(booking.seat_ids, booking._id);
+      if (released.modifiedCount !== booking.seat_ids.length) {
+        throw new ApiError(409, 'Booking was cancelled, but some seats could not be released');
+      }
     }
 
+    await eventService.syncAvailability(eventId);
     return { message: 'Booking cancelled successfully', bookingId: cancelled._id };
   }
 

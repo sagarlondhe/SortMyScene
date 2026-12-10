@@ -22,6 +22,16 @@ class EventRepository {
     }
   }
 
+  async findAdminEvents() {
+    try {
+      return await Event.collection.find({})
+        .sort({ event_date: 1 })
+        .toArray();
+    } catch (error) {
+      throw new ApiError(500, 'Failed to fetch admin events');
+    }
+  }
+
   /**
    * Find event by ID
    * @param {String} id - Event ID
@@ -51,6 +61,9 @@ class EventRepository {
       if (error.code === 11000) {
         throw new ApiError(409, 'Event with this name already exists');
       }
+      if (error.name === 'ValidationError') {
+        throw new ApiError(400, error.message);
+      }
       throw new ApiError(500, 'Failed to create event');
     }
   }
@@ -66,14 +79,33 @@ class EventRepository {
       if (!mongoose.Types.ObjectId.isValid(id)) {
         throw new ApiError(400, 'Invalid event ID');
       }
-      return Event.findByIdAndUpdate(
+      return await Event.findByIdAndUpdate(
         id,
         updateData,
         { new: true, runValidators: true }
       ).lean();
     } catch (error) {
       if (error instanceof ApiError) throw error;
+      if (error.name === 'ValidationError') {
+        throw new ApiError(400, error.message);
+      }
       throw new ApiError(500, 'Failed to update event');
+    }
+  }
+
+  async updateAvailability(id, { isActive, isFull }) {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new ApiError(400, 'Invalid event ID');
+      }
+      return await Event.findByIdAndUpdate(
+        id,
+        { is_active: isActive, is_full: isFull },
+        { new: true, runValidators: true }
+      ).lean();
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(500, 'Failed to update event availability');
     }
   }
 

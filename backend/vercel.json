@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "name": "sortmyscene-backend",
+  "name": "book-your-seat-backend",
   "builds": [
     {
       "src": "server.js",

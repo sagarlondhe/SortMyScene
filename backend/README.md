@@ -1,6 +1,6 @@
-# Event Ticket Booking System - Backend
+# BookYourSeat - Backend
 
-REST API for the Event Ticket Booking System built with Node.js, Express, MongoDB, and JWT authentication.
+REST API for BookYourSeat built with Node.js, Express, MongoDB, and JWT authentication.
 
 ## Architecture
 
@@ -63,8 +63,11 @@ npm run dev
 ### Events
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/api/events` | No | List all events |
+| GET | `/api/events` | No | List active upcoming events with live availability |
 | GET | `/api/events/:id` | No | Event details + seats |
+| GET | `/api/events/admin` | Admin | List events, including full and archived records |
+| POST | `/api/events/admin` | Admin | Create and publish an event with available seats |
+| PATCH | `/api/events/admin/:id` | Admin | Update event details, publish status, or increase capacity |
 
 ### Reservations
 | Method | Endpoint | Auth | Description |
@@ -76,6 +79,9 @@ npm run dev
 |--------|----------|------|-------------|
 | POST | `/api/bookings` | Yes | Confirm booking |
 | GET | `/api/bookings/my` | Yes | User's bookings |
+| POST | `/api/bookings/:id/cancel` | Yes | Cancel a confirmed booking and release its seats |
+
+Fully booked events are automatically deactivated from public listings. Their event and booking records remain in the database, and admin listing retains event availability and archive status. Public event listings refresh automatically in the frontend.
 
 ## Sample Data
 

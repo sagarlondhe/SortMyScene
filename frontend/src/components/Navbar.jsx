@@ -7,7 +7,7 @@ const Navbar = () => {
   return (
     <header className="navbar">
       <Link to="/">
-        <h1>Event Ticket Booking</h1>
+        <h1>BookYourSeat</h1>
       </Link>
       <nav>
         <Link to="/">Events</Link>

@@ -41,6 +41,14 @@ const eventSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    is_published: {
+      type: Boolean,
+      default: true,
+    },
+    is_full: {
+      type: Boolean,
+      default: false,
+    },
     is_deleted: {
       type: Boolean,
       default: false,
@@ -60,7 +68,7 @@ eventSchema.index({ name: 'text', venue: 'text', description: 'text' });
 
 // Virtual for checking if event is sold out
 eventSchema.virtual('is_sold_out').get(function () {
-  return this.available_seats === 0;
+  return this.is_full;
 });
 
 // Pre-find hook to exclude deleted events

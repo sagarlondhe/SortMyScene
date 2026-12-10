@@ -188,7 +188,9 @@ const EventDetail = () => {
     );
   }
 
-  const availableSeats = event.totalSeats - (event.bookedSeats || 0) - (event.reservedSeats || 0);
+  const availableSeats = event.availableSeats ??
+    (event.totalSeats - (event.bookedSeats || 0) - (event.reservedSeats || 0));
+  const isFull = event.isFull || (event.bookedSeats || 0) >= event.totalSeats;
   const selectedSeatNumbers = getSelectedSeatNumbers();
 
   return (
@@ -216,6 +218,16 @@ const EventDetail = () => {
             type="success"
             title="Success"
             message={success}
+            closeable={false}
+            className="mb-6"
+          />
+        )}
+
+        {isFull && (
+          <Alert
+            type="error"
+            title="Seats Full"
+            message="This event is fully booked and is no longer accepting reservations."
             closeable={false}
             className="mb-6"
           />
@@ -255,7 +267,9 @@ const EventDetail = () => {
                   <Users className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-semibold">Availability</p>
-                    <p className="text-gray-900 font-medium">{availableSeats} / {event.totalSeats} seats</p>
+                    <p className="text-gray-900 font-medium">
+                      {isFull ? 'Seats Full' : `${availableSeats} / ${event.totalSeats} seats`}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -323,16 +337,20 @@ const EventDetail = () => {
                 />
               )}
 
-              <SeatGrid
-                seats={event.seats || []}
-                selectedSeats={selectedSeatNumbers}
-                onSeatSelect={!reservation ? handleSeatSelect : undefined}
-              />
+              {isFull ? (
+                <p className="text-center text-error-600 font-semibold py-8">Fully Booked</p>
+              ) : (
+                <SeatGrid
+                  seats={event.seats || []}
+                  selectedSeats={selectedSeatNumbers}
+                  onSeatSelect={!reservation ? handleSeatSelect : undefined}
+                />
+              )}
             </div>
           </div>
 
           {/* Booking Summary Sidebar */}
-          {!isMobile && (
+          {!isMobile && !isFull && (
             <div>
               <BookingSummary
                 selectedSeats={selectedSeatNumbers}
@@ -359,7 +377,7 @@ const EventDetail = () => {
         </div>
 
         {/* Mobile Booking Summary */}
-        {isMobile && (
+        {isMobile && !isFull && (
           <>
             {reservation && (
               <div className="mt-6">

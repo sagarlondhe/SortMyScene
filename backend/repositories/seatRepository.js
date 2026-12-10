@@ -83,6 +83,19 @@ class SeatRepository {
     }
   }
 
+  async deleteAvailableByEventAndSeatNumbers(eventId, seatNumbers) {
+    try {
+      const result = await Seat.deleteMany({
+        event_id: eventId,
+        seat_number: { $in: seatNumbers },
+        status: 'available',
+      });
+      return { deletedCount: result.deletedCount };
+    } catch (error) {
+      throw new ApiError(500, 'Failed to remove available seats');
+    }
+  }
+
   /**
    * ATOMIC: Reserve a single seat with race condition protection
    * Uses findOneAndUpdate with query condition to ensure atomicity
@@ -220,6 +233,24 @@ class SeatRepository {
       return { modifiedCount: result.modifiedCount };
     } catch (error) {
       throw new ApiError(500, 'Failed to release seats');
+    }
+  }
+
+  async releaseBookedSeats(seatIds, bookingId, session = null) {
+    try {
+      const result = await Seat.updateMany(
+        { _id: { $in: seatIds }, status: 'booked', booking_id: bookingId },
+        {
+          status: 'available',
+          reserved_by: null,
+          reservation_expiry: null,
+          booking_id: null,
+        },
+        { session }
+      );
+      return { modifiedCount: result.modifiedCount };
+    } catch (error) {
+      throw new ApiError(500, 'Failed to release booked seats');
     }
   }
 

@@ -1,5 +1,5 @@
 {
-  "name": "sortmyscene",
+  "name": "book-your-seat",
   "private": true,
   "workspaces": [
     "frontend",

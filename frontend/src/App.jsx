@@ -8,6 +8,7 @@ import EventDetail from './pages/EventDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import MyBookings from './pages/MyBookings';
+import AdminEvents from './pages/AdminEvents';
 import { Loader } from './components/common';
 
 /**
@@ -33,6 +34,23 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const AdminRoute = ({ children }) => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="page-wrapper">
+        <div className="flex items-center justify-center">
+          <Loader size="lg" />
+        </div>
+      </div>
+    );
+  }
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+  return children;
+};
+
 /**
  * App Component - Main application router
  */
@@ -55,6 +73,14 @@ function App() {
               <ProtectedRoute>
                 <MyBookings />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/events"
+            element={
+              <AdminRoute>
+                <AdminEvents />
+              </AdminRoute>
             }
           />
 

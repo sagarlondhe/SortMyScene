@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { eventsAPI } from '../services/api';
 import { EventCard } from '../components/features';
@@ -15,23 +15,30 @@ const EventList = () => {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all'); // all, available, ending-soon
 
-  useEffect(() => {
-    fetchEvents();
-  }, []);
-
-  const fetchEvents = async () => {
+  const fetchEvents = useCallback(async ({ showLoading = false } = {}) => {
     try {
-      setIsLoading(true);
+      if (showLoading) setIsLoading(true);
       const { data } = await eventsAPI.getAll();
       setEvents(data.data || []);
       setError('');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load events');
-      setEvents([]);
+      if (showLoading) setEvents([]);
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchEvents({ showLoading: true });
+    const intervalId = window.setInterval(() => fetchEvents(), 15000);
+    const handleFocus = () => fetchEvents();
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [fetchEvents]);
 
   const handleViewSeats = (eventId) => {
     navigate(`/events/${eventId}`);
@@ -40,8 +47,7 @@ const EventList = () => {
   // Filter events
   const filteredEvents = events.filter((event) => {
     if (filter === 'available') {
-      const available = event.totalSeats - (event.bookedSeats || 0) - (event.reservedSeats || 0);
-      return available > 0;
+      return event.availableSeats > 0 && !event.isFull;
     }
     if (filter === 'ending-soon') {
       const eventDate = new Date(event.date);
@@ -65,7 +71,7 @@ const EventList = () => {
               </p>
             </div>
             <button
-              onClick={fetchEvents}
+              onClick={() => fetchEvents({ showLoading: true })}
               className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
             >
               🔄 Refresh

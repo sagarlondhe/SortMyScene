@@ -1,5 +1,5 @@
 {
-  "name": "event-booking-backend",
+  "name": "book-your-seat-backend",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
